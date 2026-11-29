@@ -42,6 +42,12 @@ A full-stack web application built with **Spring Boot** and **React**. The proje
 - Category management with CRUD operations (create, view, update, and delete categories)
 - User-specific categories with ownership-based access control
 - Global categories can be managed by admin only
+- Expense pagination to retrieve records in manageable pages.
+- Expense filtering by category and date range.
+- Sorting expenses by supported fields in ascending or descending order.
+- Support for combining multiple filters with pagination and sorting.
+- Validation of filter parameters and date ranges.
+- User-specific expense retrieval with ownership-based access control.
 
 ## Project Structure
 
@@ -97,6 +103,24 @@ Protected endpoints require a valid JWT in the `Authorization` header:
 
 ```http
 Authorization: Bearer <your-jwt-token>
+```
+**Supported Query Parameters:**
+
+| Parameter | Description | Example |
+|---|---|---|
+| `page` | Page number (zero-based) | `page=0` |
+| `size` | Number of expenses per page | `size=10` |
+| `sort` | Field and sorting direction | `sort=expenseDate,desc` |
+| `categoryId` | Filter expenses by category ID | `categoryId=2` |
+| `from` | Filter expenses from a specific date | `from=2026-11-01` |
+| `to` | Filter expenses up to a specific date | `to=2026-11-29` |
+
+**Example API Requests:**
+
+Retrieve expenses with pagination:
+
+```http
+GET /api/v1/expenses/?page=0&size=10
 ```
 
 ## API Documentation
@@ -183,12 +207,6 @@ The frontend is deployed on Vercel.
 The backend is deployed on Render using docker.
 
 **Backend URL:** https://expense-tracker-system-test.onrender.com
-
-## Future Improvements
-
-- Expense CRUD operations
-- Expense filtering and summaries
-- Pagination and additional reporting
 
 ## Project Status
 
