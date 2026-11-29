@@ -39,7 +39,7 @@ export default function FilterForm({ categoryList, filterExpenses }) {
 
     }
     function handleClear() {
-        if(isFilterCleared) return
+        if (isFilterCleared) return
         setFilterData({
             categoryId: "",
             from: "",
@@ -79,7 +79,7 @@ export default function FilterForm({ categoryList, filterExpenses }) {
     return (
 
         <form className="  border border-white p-3 rounded h-25" onSubmit={handleSubmit} >
-            <div className="row ">
+            <div className="row  gap-3 gap-md-0">
                 <div className="col col-12 col-md-3">
                     <label className="form-label" htmlFor="category">Category</label>
                     <select className="form-select" onChange={handleChange} name="categoryId" value={filterData.categoryId}>
@@ -100,12 +100,12 @@ export default function FilterForm({ categoryList, filterExpenses }) {
                     <input id="to" name="to" type="date" onChange={handleChange} value={filterData.to} className="form-control" />
                     {errors.to && <div className="text-danger">{errors.to}</div>}
                 </div>
-                <div className="col col-md-3 d-flex gap-3 align-self-end">
-                <button type="submit" className="btn btn-primary  fs-5 px-5" >Filter</button>
-                <button type="button" className="btn btn-outline-danger  fs-5 px-5" onClick={handleClear}>Clear</button>
+                <div className="col col-12 col-md-3 d-flex gap-3  align-self-end">
+                    <button type="submit" className="btn btn-primary  fs-5 px-5" >Filter</button>
+                    <button type="button" className="btn btn-outline-danger  fs-5 px-5" onClick={handleClear}>Clear</button>
+                </div>
             </div>
-            </div>
-            
+
 
 
         </form>
