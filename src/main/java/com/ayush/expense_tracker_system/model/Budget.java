@@ -46,4 +46,11 @@ public class Budget {
     @OnDelete(action = OnDeleteAction.RESTRICT)
     private Category category;
 
+    public Budget(BigDecimal amount, Integer month, Integer year, User user, Category category) {
+        this.amount = amount;
+        this.month = month;
+        this.year = year;
+        this.user = user;
+        this.category = category;
+    }
 }
