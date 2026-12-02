@@ -18,6 +18,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
 
@@ -129,11 +130,15 @@ public class BudgetService {
     }
 
     private CategoryBudgetSummaryResponse mapToCategoryBudgetSummaryResponse(CategoryBudgetSummaryProjection projection){
-        BigDecimal remaining = null;
+        BigDecimal remaining = null, percentUsed = null;
         Boolean overBudget = null;
+        BigDecimal budgetAmount = projection.getBudgetAmount(), spentAmount = projection.getSpentAmount();
         if(projection.getBudgetAmount() != null){
-            remaining = projection.getBudgetAmount().subtract(projection.getSpentAmount());
-            overBudget = projection.getBudgetAmount().compareTo(projection.getSpentAmount()) > 0;
+            remaining = budgetAmount.subtract(spentAmount);
+            percentUsed = spentAmount
+                    .multiply(BigDecimal.valueOf(100))
+                    .divide(budgetAmount, 2, RoundingMode.HALF_UP);
+            overBudget = budgetAmount.compareTo(spentAmount) > 0;
         }
 
 
@@ -143,7 +148,8 @@ public class BudgetService {
                 projection.getBudgetAmount(),
                 projection.getSpentAmount(),
                 remaining,
-                overBudget
+                overBudget,
+                percentUsed
         );
     }
 

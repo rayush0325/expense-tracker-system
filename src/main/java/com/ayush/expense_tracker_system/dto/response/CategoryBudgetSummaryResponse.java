@@ -14,4 +14,5 @@ public class CategoryBudgetSummaryResponse {
     private BigDecimal spentAmount;
     private BigDecimal remaining;
     private Boolean overBudget;
+    private BigDecimal percentUsed;
 }
