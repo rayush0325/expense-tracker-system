@@ -1,10 +1,12 @@
 package com.ayush.expense_tracker_system.controller;
 
 import com.ayush.expense_tracker_system.dto.request.BudgetFilterRequest;
+import com.ayush.expense_tracker_system.dto.request.MonthlyBudgetSummaryRequest;
 import com.ayush.expense_tracker_system.dto.request.CreateBudgetRequest;
 import com.ayush.expense_tracker_system.dto.request.UpdateBudgetRequest;
 import com.ayush.expense_tracker_system.dto.response.BudgetResponse;
 import com.ayush.expense_tracker_system.dto.response.ErrorResponse;
+import com.ayush.expense_tracker_system.dto.response.CategoryBudgetSummaryResponse;
 import com.ayush.expense_tracker_system.exception.handler.custom.DuplicateBudgetException;
 import com.ayush.expense_tracker_system.exception.handler.custom.InvalidBudgetYearException;
 import com.ayush.expense_tracker_system.service.BudgetService;
@@ -52,6 +54,13 @@ public class BudgetController {
         return ResponseEntity
                 .noContent()
                 .build();
+    }
+
+    @GetMapping("/status/")
+    public ResponseEntity<Page<CategoryBudgetSummaryResponse>> 	getMonthlyCategoryBudgetSummary(Pageable pageable, @ModelAttribute MonthlyBudgetSummaryRequest monthlyBudgetSummaryRequest){
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(budgetService.getMonthlyCategoryBudgetSummary(pageable, monthlyBudgetSummaryRequest));
     }
 
     @ExceptionHandler(DuplicateBudgetException.class)

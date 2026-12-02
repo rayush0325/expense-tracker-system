@@ -1,9 +1,12 @@
 package com.ayush.expense_tracker_system.service;
 
 import com.ayush.expense_tracker_system.dto.request.BudgetFilterRequest;
+import com.ayush.expense_tracker_system.dto.request.MonthlyBudgetSummaryRequest;
 import com.ayush.expense_tracker_system.dto.request.CreateBudgetRequest;
 import com.ayush.expense_tracker_system.dto.request.UpdateBudgetRequest;
 import com.ayush.expense_tracker_system.dto.response.BudgetResponse;
+import com.ayush.expense_tracker_system.repository.projection.CategoryBudgetSummaryProjection;
+import com.ayush.expense_tracker_system.dto.response.CategoryBudgetSummaryResponse;
 import com.ayush.expense_tracker_system.exception.handler.custom.*;
 import com.ayush.expense_tracker_system.model.Budget;
 import com.ayush.expense_tracker_system.model.Category;
@@ -14,7 +17,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 
 @Service
 public class BudgetService {
@@ -111,6 +116,35 @@ public class BudgetService {
         validateBudgetAccess(selectedBudget, user);
 
         budgetRepository.delete(selectedBudget);
+    }
+
+    public Page<CategoryBudgetSummaryResponse> 	getMonthlyCategoryBudgetSummary(Pageable pageable, MonthlyBudgetSummaryRequest monthlyBudgetSummaryRequest){
+        User user = currentUserService.getCurrentUser();
+        YearMonth yearMonth = YearMonth.of(monthlyBudgetSummaryRequest.getYear(), monthlyBudgetSummaryRequest.getMonth());
+        LocalDate startDate = yearMonth.atDay(1);
+        LocalDate endDate = yearMonth.plusMonths(1).atDay(1);
+
+        return budgetRepository.findMonthlyCategoryBudgetSummary(pageable, user.getId(), monthlyBudgetSummaryRequest.getMonth(), monthlyBudgetSummaryRequest.getYear(), startDate, endDate)
+                .map(this::mapToCategoryBudgetSummaryResponse);
+    }
+
+    private CategoryBudgetSummaryResponse mapToCategoryBudgetSummaryResponse(CategoryBudgetSummaryProjection projection){
+        BigDecimal remaining = null;
+        Boolean overBudget = null;
+        if(projection.getBudgetAmount() != null){
+            remaining = projection.getBudgetAmount().subtract(projection.getSpentAmount());
+            overBudget = projection.getBudgetAmount().compareTo(projection.getSpentAmount()) > 0;
+        }
+
+
+        return new CategoryBudgetSummaryResponse(
+                projection.getCategoryId(),
+                projection.getCategoryName(),
+                projection.getBudgetAmount(),
+                projection.getSpentAmount(),
+                remaining,
+                overBudget
+        );
     }
 
     private BudgetResponse mapToBudgetResponse(Budget budget) {
