@@ -1,11 +1,10 @@
 package com.ayush.expense_tracker_system.service;
 
 import com.ayush.expense_tracker_system.dto.request.BudgetFilterRequest;
-import com.ayush.expense_tracker_system.dto.request.MonthlyBudgetSummaryRequest;
 import com.ayush.expense_tracker_system.dto.request.CreateBudgetRequest;
+import com.ayush.expense_tracker_system.dto.request.MonthlyBudgetSummaryRequest;
 import com.ayush.expense_tracker_system.dto.request.UpdateBudgetRequest;
 import com.ayush.expense_tracker_system.dto.response.BudgetResponse;
-import com.ayush.expense_tracker_system.repository.projection.CategoryBudgetSummaryProjection;
 import com.ayush.expense_tracker_system.dto.response.CategoryBudgetSummaryResponse;
 import com.ayush.expense_tracker_system.exception.handler.custom.*;
 import com.ayush.expense_tracker_system.model.Budget;
@@ -13,6 +12,7 @@ import com.ayush.expense_tracker_system.model.Category;
 import com.ayush.expense_tracker_system.model.User;
 import com.ayush.expense_tracker_system.repository.BudgetRepository;
 import com.ayush.expense_tracker_system.repository.CategoryRepository;
+import com.ayush.expense_tracker_system.repository.projection.CategoryBudgetSummaryProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -128,6 +128,7 @@ public class BudgetService {
         return budgetRepository.findMonthlyCategoryBudgetSummary(pageable, user.getId(), monthlyBudgetSummaryRequest.getMonth(), monthlyBudgetSummaryRequest.getYear(), startDate, endDate)
                 .map(this::mapToCategoryBudgetSummaryResponse);
     }
+
 
     private CategoryBudgetSummaryResponse mapToCategoryBudgetSummaryResponse(CategoryBudgetSummaryProjection projection){
         BigDecimal remaining = null, percentUsed = null;
