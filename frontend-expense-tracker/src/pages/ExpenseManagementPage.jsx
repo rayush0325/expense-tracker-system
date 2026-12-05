@@ -7,6 +7,8 @@ import DesktopExpenseList from "../components/DesktopExpenseList/DesktopExpenseL
 import MobileExpenseList from "../components/MobileExpenseList";
 import LoadingErrorMessage from "../components/LoadingErrorMessage";
 import FilterForm from "../components/FilterForm";
+import { toast } from "react-toastify";
+import BudgetWarningToast from "../components/BudgetWarningToast";
 
 export default function ExpenseManagementPage() {
     const [pageData, setPageData] = useState({
@@ -51,8 +53,8 @@ export default function ExpenseManagementPage() {
         const queryParams = new URLSearchParams();
 
         queryParams.set("page", selectedPageNumber);
-        Object.entries(filterData).forEach(([key, value]) =>{
-            if(value){
+        Object.entries(filterData).forEach(([key, value]) => {
+            if (value) {
                 queryParams.set(key, value)
             }
         })
@@ -90,7 +92,8 @@ export default function ExpenseManagementPage() {
     async function addExpense(formData) {
         setProcessing(true);
         try {
-            await apiClient.post("/expenses/", formData);
+            const response = await apiClient.post("/expenses/", formData);
+            checkBudgetWarning(response.data);
             closeForm()
             await getPageData();
         } catch (error) {
@@ -104,7 +107,8 @@ export default function ExpenseManagementPage() {
     async function updateExpense(formData, expenseId) {
         setProcessing(true);
         try {
-            await apiClient.put(`/expenses/${expenseId}`, formData);
+            const response = await apiClient.put(`/expenses/${expenseId}`, formData);
+            checkBudgetWarning(response.data)
             closeForm()
             await getPageData();
         } catch (error) {
@@ -149,7 +153,18 @@ export default function ExpenseManagementPage() {
         setSelectedPageNumber(0);
     }
 
-
+    function checkBudgetWarning(expenseResponse) {
+        if (expenseResponse.budgetWarning) {
+            toast.warning(
+                <BudgetWarningToast warning={expenseResponse.budgetWarning} />,
+                {
+                    icon : false,
+                    autoClose: 6000,
+                    closeOnClick: false
+                }
+            )
+        }
+    }
 
     return (
         <div className="min-vh-100 bg-dark text-white p-3 " >
@@ -182,13 +197,13 @@ export default function ExpenseManagementPage() {
                         <div className="row mb-3 justify-content-between">
                             <h3 className="col col-6 col-4">Your Expenses</h3>
                             <div className="col col-6 col-md-4 ">
-                            <select className="form-select  bg-dark text-white" onChange={(e) => setSortBy(e.target.value)} value={sortBy} aria-label="Default select example">
-                                <option value="">Sort By</option>
-                                <option value="expenseDate,asc">Date : old first</option>
-                                <option value="expenseDate,desc">Date : new first</option>
-                                <option value="amount,asc">amount : lowest first</option>
-                                <option value="amount,desc">amount :highest first</option>
-                            </select>
+                                <select className="form-select  bg-dark text-white" onChange={(e) => setSortBy(e.target.value)} value={sortBy} aria-label="Default select example">
+                                    <option value="">Sort By</option>
+                                    <option value="expenseDate,asc">Date : old first</option>
+                                    <option value="expenseDate,desc">Date : new first</option>
+                                    <option value="amount,asc">amount : lowest first</option>
+                                    <option value="amount,desc">amount :highest first</option>
+                                </select>
                             </div>
                         </div>
 

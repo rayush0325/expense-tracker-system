@@ -9,6 +9,7 @@ import com.ayush.expense_tracker_system.model.Category;
 import com.ayush.expense_tracker_system.model.Expense;
 import com.ayush.expense_tracker_system.model.Role;
 import com.ayush.expense_tracker_system.model.User;
+import com.ayush.expense_tracker_system.repository.BudgetRepository;
 import com.ayush.expense_tracker_system.repository.CategoryRepository;
 import com.ayush.expense_tracker_system.repository.ExpenseRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,7 +30,8 @@ public class ExpenseServiceTest {
     private final CurrentUserService currentUserService = mock(CurrentUserService.class);
     private final CategoryRepository categoryRepository = mock(CategoryRepository.class);
     private final ExpenseRepository expenseRepository = mock(ExpenseRepository.class);
-    private final ExpenseService expenseService = new ExpenseService(expenseRepository, currentUserService, categoryRepository);
+    private final BudgetRepository budgetRepository = mock(BudgetRepository.class);
+    private final ExpenseService expenseService = new ExpenseService(expenseRepository, currentUserService, categoryRepository, budgetRepository);
 
     @BeforeEach
     void setUp() {

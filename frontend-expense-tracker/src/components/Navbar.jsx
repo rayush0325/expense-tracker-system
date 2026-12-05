@@ -43,6 +43,7 @@ export function Navbar() {
                                 )}
                                 <NavLink className="nav-link" to="/expenses" >Expenses</NavLink>
                                 <NavLink className="nav-link" to="/categories" >Categories</NavLink>
+                                <NavLink className="nav-link" to="/budgets" >Budgets</NavLink>
                                 <NavLink className="nav-link " to="/profile">Profile({user.name})</NavLink>
                                 <button type="button " onClick={handleLogout} className="btn btn-danger ">Logout</button>
                             </>
