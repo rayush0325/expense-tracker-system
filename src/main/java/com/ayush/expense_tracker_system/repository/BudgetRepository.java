@@ -31,6 +31,7 @@ public interface BudgetRepository extends JpaRepository<Budget, Long> {
     @Query(value = """
             with monthly_budgets as (
             	SELECT
+            	    B.id as budget_id,
             		B.amount as budget_amount,
             		B.category_id as category_id
                 FROM budgets as B
@@ -62,17 +63,20 @@ public interface BudgetRepository extends JpaRepository<Budget, Long> {
             )
             
             SELECT
-            	CI.category_id as category_id,
+            	C.id as category_id,
                 C.name as category_name,
+                B.budget_id as budget_id,
                 B.budget_amount as budget_amount,
                 coalesce(E.spent_amount, 0) as spent_amount
             FROM category_ids as CI
-            INNER JOIN categories As C
+            RIGHT JOIN categories As C
             ON CI.category_id = C.id
             LEFT JOIN monthly_budgets as B
             ON CI.category_id = B.category_id
             LEFT JOIN monthly_expenses as E
-            ON CI.category_id = E.category_id;
+            ON CI.category_id = E.category_id
+            WHERE C.user_id IS NULL OR C.user_id = :user_id
+            ;
             
             """, nativeQuery = true)
     Page<CategoryBudgetSummaryProjection> findMonthlyCategoryBudgetSummary(

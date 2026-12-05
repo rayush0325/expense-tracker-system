@@ -63,9 +63,7 @@ public class BudgetService {
     }
 
     public Page<BudgetResponse> getBudgets(Pageable pageable, BudgetFilterRequest budgetFilterRequest){
-        if (budgetFilterRequest.getYear() != null){
-            validateBudgetYear(budgetFilterRequest.getYear());
-        }
+
         User user = currentUserService.getCurrentUser();
         return budgetRepository.filterBudgets(pageable,  user.getId(), budgetFilterRequest.getMonth(), budgetFilterRequest.getYear())
                 .map(budget -> mapToBudgetResponse(budget));
@@ -139,12 +137,13 @@ public class BudgetService {
             percentUsed = spentAmount
                     .multiply(BigDecimal.valueOf(100))
                     .divide(budgetAmount, 2, RoundingMode.HALF_UP);
-            overBudget = budgetAmount.compareTo(spentAmount) > 0;
+            overBudget = budgetAmount.compareTo(spentAmount) < 0;
         }
 
 
         return new CategoryBudgetSummaryResponse(
                 projection.getCategoryId(),
+                projection.getBudgetId(),
                 projection.getCategoryName(),
                 projection.getBudgetAmount(),
                 projection.getSpentAmount(),
