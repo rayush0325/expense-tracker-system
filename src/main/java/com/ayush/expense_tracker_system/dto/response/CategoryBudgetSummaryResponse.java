@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 @Getter
 public class CategoryBudgetSummaryResponse {
     private Long categoryId;
+    private Long budgetId;
     private String categoryName;
     private BigDecimal budgetAmount;
     private BigDecimal spentAmount;

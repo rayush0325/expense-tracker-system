@@ -1,11 +1,10 @@
 package com.ayush.expense_tracker_system.service;
 
 import com.ayush.expense_tracker_system.dto.request.BudgetFilterRequest;
-import com.ayush.expense_tracker_system.dto.request.MonthlyBudgetSummaryRequest;
 import com.ayush.expense_tracker_system.dto.request.CreateBudgetRequest;
+import com.ayush.expense_tracker_system.dto.request.MonthlyBudgetSummaryRequest;
 import com.ayush.expense_tracker_system.dto.request.UpdateBudgetRequest;
 import com.ayush.expense_tracker_system.dto.response.BudgetResponse;
-import com.ayush.expense_tracker_system.repository.projection.CategoryBudgetSummaryProjection;
 import com.ayush.expense_tracker_system.dto.response.CategoryBudgetSummaryResponse;
 import com.ayush.expense_tracker_system.exception.handler.custom.*;
 import com.ayush.expense_tracker_system.model.Budget;
@@ -13,6 +12,7 @@ import com.ayush.expense_tracker_system.model.Category;
 import com.ayush.expense_tracker_system.model.User;
 import com.ayush.expense_tracker_system.repository.BudgetRepository;
 import com.ayush.expense_tracker_system.repository.CategoryRepository;
+import com.ayush.expense_tracker_system.repository.projection.CategoryBudgetSummaryProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -63,9 +63,7 @@ public class BudgetService {
     }
 
     public Page<BudgetResponse> getBudgets(Pageable pageable, BudgetFilterRequest budgetFilterRequest){
-        if (budgetFilterRequest.getYear() != null){
-            validateBudgetYear(budgetFilterRequest.getYear());
-        }
+
         User user = currentUserService.getCurrentUser();
         return budgetRepository.filterBudgets(pageable,  user.getId(), budgetFilterRequest.getMonth(), budgetFilterRequest.getYear())
                 .map(budget -> mapToBudgetResponse(budget));
@@ -129,6 +127,7 @@ public class BudgetService {
                 .map(this::mapToCategoryBudgetSummaryResponse);
     }
 
+
     private CategoryBudgetSummaryResponse mapToCategoryBudgetSummaryResponse(CategoryBudgetSummaryProjection projection){
         BigDecimal remaining = null, percentUsed = null;
         Boolean overBudget = null;
@@ -138,12 +137,13 @@ public class BudgetService {
             percentUsed = spentAmount
                     .multiply(BigDecimal.valueOf(100))
                     .divide(budgetAmount, 2, RoundingMode.HALF_UP);
-            overBudget = budgetAmount.compareTo(spentAmount) > 0;
+            overBudget = budgetAmount.compareTo(spentAmount) < 0;
         }
 
 
         return new CategoryBudgetSummaryResponse(
                 projection.getCategoryId(),
+                projection.getBudgetId(),
                 projection.getCategoryName(),
                 projection.getBudgetAmount(),
                 projection.getSpentAmount(),
