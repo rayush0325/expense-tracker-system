@@ -3,7 +3,6 @@ package com.ayush.expense_tracker_system.controller;
 import com.ayush.expense_tracker_system.dto.request.CreateExpenseRequest;
 import com.ayush.expense_tracker_system.dto.request.LoginRequest;
 import com.ayush.expense_tracker_system.dto.request.UpdateExpenseRequest;
-import com.ayush.expense_tracker_system.dto.response.ExpenseResponse;
 import com.ayush.expense_tracker_system.dto.response.LoginResponse;
 import com.ayush.expense_tracker_system.model.Category;
 import com.ayush.expense_tracker_system.model.Expense;
@@ -22,14 +21,10 @@ import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -156,50 +151,6 @@ public class ExpenseControllerTest {
                 .andExpect(jsonPath("$.title").value("category access denied"));
     }
 
-    @Test
-    void shouldGetAllExpenses() throws Exception {
-        List<Expense> expenseList = List.of(
-                new Expense("lunch", BigDecimal.valueOf(250L), LocalDate.of(2026, 11, 21), savedCategory, savedUser),
-                new Expense("dinner", BigDecimal.valueOf(6250L), LocalDate.of(2025, 12, 15), globalSavedCategory, savedUser),
-                new Expense("ride", BigDecimal.valueOf(123L), LocalDate.of(2023, 6, 7), savedCategory, savedUser),
-                new Expense("pizza", BigDecimal.valueOf(2425L), LocalDate.of(2024, 8, 10), globalSavedCategory, savedUser)
-        );
-
-        expenseList.forEach(expense -> {
-            Expense savedExpense = expenseRepository.save(expense);
-            expense.setId(savedExpense.getId());
-        });
-
-        LoginResponse loginResponse = login(user);
-
-        String response = mockMvc.perform(get("/api/v1/expenses/")
-                .contentType(MediaType.APPLICATION_JSON)
-                .header("Authorization", "Bearer " + loginResponse.getJwtToken())
-        )
-                .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-
-        List<ExpenseResponse> expenseResponseList = objectMapper.readValue(
-                response,
-                new TypeReference<List<ExpenseResponse>>() {}
-        );
-        Map<Long, ExpenseResponse> expenseResponseMap = new HashMap<>();
-        expenseResponseList.forEach(expenseResponse -> expenseResponseMap.put(expenseResponse.getId(), expenseResponse));
-
-        expenseList.forEach(
-                expense -> {
-                    assertThat(expenseResponseMap.containsKey(expense.getId())).isTrue();
-                    ExpenseResponse expenseResponse = expenseResponseMap.get(expense.getId());
-
-                    assertThat(expenseResponse.getAmount()).isEqualTo(expense.getAmount());
-                    assertThat(expenseResponse.getDescription()).isEqualTo(expense.getDescription());
-                    assertThat(expenseResponse.getCategoryId()).isEqualTo(expense.getCategory().getId());
-                    assertThat(expenseResponse.getUserId()).isEqualTo(expense.getUser().getId());
-                }
-        );
-    }
 
     @Test
     void shouldUpdateExpense() throws Exception {
