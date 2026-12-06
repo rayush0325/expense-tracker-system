@@ -8,6 +8,7 @@ import RegisterPage from "./pages/RegisterPage/RegisterPage"
 import AdminDashboard from "./pages/AdminDashboard/AdminDashboard"
 import CategoryManagementPage from "./pages/CategoryManagementPage/CategoryManagementPage"
 import ExpenseManagementPage from "./pages/ExpenseManagementPage"
+import BudgetManagementPage from "./pages/BudgetManagementPage"
 function App() {
 
   return (
@@ -23,6 +24,7 @@ function App() {
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/categories" element={<CategoryManagementPage/>}/>
         <Route path="/expenses" element={<ExpenseManagementPage/>}/>
+        <Route path="/budgets" element={<BudgetManagementPage/>}/>
       </Routes>
     </>
   )
