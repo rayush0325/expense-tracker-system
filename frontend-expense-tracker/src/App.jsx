@@ -9,6 +9,7 @@ import AdminDashboard from "./pages/AdminDashboard/AdminDashboard"
 import CategoryManagementPage from "./pages/CategoryManagementPage/CategoryManagementPage"
 import ExpenseManagementPage from "./pages/ExpenseManagementPage"
 import BudgetManagementPage from "./pages/BudgetManagementPage"
+import Dashboard from "./pages/Dashboard"
 function App() {
 
   return (
@@ -25,6 +26,7 @@ function App() {
         <Route path="/categories" element={<CategoryManagementPage/>}/>
         <Route path="/expenses" element={<ExpenseManagementPage/>}/>
         <Route path="/budgets" element={<BudgetManagementPage/>}/>
+        <Route path="/dashboard" element={<Dashboard/>}/>
       </Routes>
     </>
   )
