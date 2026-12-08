@@ -1,7 +1,7 @@
 package com.ayush.expense_tracker_system.repository;
 
 import com.ayush.expense_tracker_system.dto.response.CategoryExpenseSum;
-import com.ayush.expense_tracker_system.dto.response.MonthlyExpenseSum;
+import com.ayush.expense_tracker_system.repository.projection.MonthlyExpenseSumProjection;
 import com.ayush.expense_tracker_system.model.Expense;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -13,17 +13,19 @@ import java.util.List;
 
 @Repository
 public interface ReportRepository extends JpaRepository<Expense, Long> {
-    @Query("""
-                SELECT
-                    MONTH(e.expenseDate) as expenseMonth,
-                	SUM(e.amount) as expenseSum
-                FROM Expense e
-                WHERE e.user.id = :userId
-                AND e.expenseDate >= :startDate
-                AND e.expenseDate < :endDate
-                GROUP BY MONTH(e.expenseDate)
-            """)
-    List<MonthlyExpenseSum> findMonthlyExpenseSum(
+
+    @Query(value = """
+                 SELECT
+                    MONTH(e.expense_date) as month,
+                	SUM(e.amount) as expense_sum,
+                    COUNT(e.id) as expense_count
+                FROM expenses e
+                WHERE e.user_id = :userId
+                AND e.expense_date >= :startDate
+                AND e.expense_date <= :endDate
+                GROUP BY MONTH(e.expense_date)
+            """, nativeQuery = true)
+    List<MonthlyExpenseSumProjection> findMonthlyExpenseSum(
             @Param("userId") Long userId,
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate

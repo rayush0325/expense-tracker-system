@@ -3,8 +3,6 @@ package com.ayush.expense_tracker_system.controller;
 import com.ayush.expense_tracker_system.dto.response.CategoryExpenseSumReport;
 import com.ayush.expense_tracker_system.dto.response.MonthlyExpenseSumReport;
 import com.ayush.expense_tracker_system.service.ReportService;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,16 +22,20 @@ public class ReportController {
     }
 
     @GetMapping("/monthly")
-    public ResponseEntity<MonthlyExpenseSumReport> getMonthlyExpenseSumReport(@RequestParam @Min(value = 2000, message = "year must be 2000 or greater") @Max(2100) Integer year ){
+    public ResponseEntity<MonthlyExpenseSumReport> getMonthlyExpenseSumReport(
+            @RequestParam LocalDate startDate,
+            @RequestParam LocalDate endDate){
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(reportService.getMonthlyExpenseSumReport(year));
+                .body(reportService.getMonthlyExpenseSumReport(startDate, endDate));
     }
 
     @GetMapping("/category/")
-    public ResponseEntity<CategoryExpenseSumReport> getCategoryExpenseSumReport(@RequestParam LocalDate from, @RequestParam LocalDate to ){
+    public ResponseEntity<CategoryExpenseSumReport> getCategoryExpenseSumReport(
+            @RequestParam LocalDate startDate,
+            @RequestParam LocalDate endDate ){
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(reportService.getCategoryExpenseSum(from, to));
+                .body(reportService.getCategoryExpenseSum(startDate, endDate));
     }
 }

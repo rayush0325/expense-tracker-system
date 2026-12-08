@@ -2,7 +2,8 @@ package com.ayush.expense_tracker_system.service;
 
 import com.ayush.expense_tracker_system.dto.response.CategoryExpenseSum;
 import com.ayush.expense_tracker_system.dto.response.CategoryExpenseSumReport;
-import com.ayush.expense_tracker_system.dto.response.MonthlyExpenseSum;
+import com.ayush.expense_tracker_system.dto.response.MonthlyExpenseSumResponse;
+import com.ayush.expense_tracker_system.repository.projection.MonthlyExpenseSumProjection;
 import com.ayush.expense_tracker_system.dto.response.MonthlyExpenseSumReport;
 import com.ayush.expense_tracker_system.exception.handler.custom.InvalidDateRangeException;
 import com.ayush.expense_tracker_system.model.User;
@@ -26,11 +27,14 @@ public class ReportService {
         this.currentUserService = currentUserService;
     }
 
-    public MonthlyExpenseSumReport getMonthlyExpenseSumReport(Integer year) {
+
+    public MonthlyExpenseSumReport getMonthlyExpenseSumReport(LocalDate startDate, LocalDate endDate) {
+        if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+            throw new InvalidDateRangeException("startDate is after endDate");
+        }
         User user = currentUserService.getCurrentUser();
-        LocalDate startDate = LocalDate.of(year, 1, 1);
-        LocalDate endDate = startDate.plusYears(1);
-        Map<Integer, MonthlyExpenseSum> map = reportRepository.findMonthlyExpenseSum(user.getId(), startDate, endDate)
+
+        Map<Integer, MonthlyExpenseSumProjection> map = reportRepository.findMonthlyExpenseSum(user.getId(), startDate, endDate)
                 .stream()
                 .collect(Collectors.toMap(
                         monthlyExpenseSum -> monthlyExpenseSum.getMonth(),
@@ -38,23 +42,30 @@ public class ReportService {
 
                 ));
 
-        BigDecimal yearTotal = BigDecimal.ZERO;
-        List<MonthlyExpenseSum> expenseSumList = new ArrayList<>();
+        BigDecimal periodTotal = BigDecimal.ZERO;
+        List<MonthlyExpenseSumResponse> expenseSumList = new ArrayList<>();
 
-        for (int month = 1; month <= 12; month++) {
+        int startMonth = startDate.getMonthValue(), endMonth = endDate.getMonthValue();
+        for (int month = startMonth; month != endMonth + 1; month++) {
+            if(month == 13) { month = 1;}
+
             BigDecimal expenseSum = BigDecimal.ZERO;
+            int expenseCount = 0;
             if (map.containsKey(month)) {
+
                 expenseSum = map.get(month).getExpenseSum();
-                yearTotal = yearTotal.add(expenseSum);
+                expenseCount = map.get(month).getExpenseCount();
+                periodTotal = periodTotal.add(expenseSum);
             }
-            MonthlyExpenseSum monthlyExpenseSum = new MonthlyExpenseSum(month, expenseSum);
+            MonthlyExpenseSumResponse monthlyExpenseSum = new MonthlyExpenseSumResponse(month, expenseSum, expenseCount);
             expenseSumList.add(monthlyExpenseSum);
         }
 
         return new MonthlyExpenseSumReport(
                 expenseSumList,
-                year,
-                yearTotal
+                startDate,
+                endDate,
+                periodTotal
         );
     }
 
