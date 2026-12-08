@@ -41,6 +41,7 @@ export function Navbar() {
                                 {user.role === 'ADMIN' && (
                                     <NavLink className="nav-link" to="/admin">Admin-Dashboard</NavLink>
                                 )}
+                                <NavLink className="nav-link" to="/dashboard" >Dashboard</NavLink>
                                 <NavLink className="nav-link" to="/expenses" >Expenses</NavLink>
                                 <NavLink className="nav-link" to="/categories" >Categories</NavLink>
                                 <NavLink className="nav-link" to="/budgets" >Budgets</NavLink>
