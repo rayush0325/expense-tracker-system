@@ -12,6 +12,6 @@ import java.util.List;
 public class MonthlyExpenseSumReport {
     private List<MonthlyExpenseSumResponse> monthlyExpenseSums;
     private LocalDate startDate, endDate;
-    private BigDecimal yearTotal;
+    private BigDecimal periodTotal;
 
 }
