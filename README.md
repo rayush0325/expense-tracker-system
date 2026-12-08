@@ -6,7 +6,7 @@ A full-stack web application built with **Spring Boot** and **React**. The proje
 
 - **Backend:** Java 21, Spring Boot, Spring Security, Spring Data JPA
 
-- **Frontend:** React, Vite, Axios, Bootstrap
+- **Frontend:** React, Vite, Axios, Bootstrap, Recharts
 
 - **Database:** MySQL
 
@@ -55,6 +55,13 @@ A full-stack web application built with **Spring Boot** and **React**. The proje
 - Visual indicators to highlight categories that exceed their allocated budgets.
 - Budget warnings in expense creation and update responses when monthly category spending exceeds the defined budget.
 - Non-blocking frontend notifications to inform users when a category budget is exceeded.
+- Expense dashboard providing an overview of spending patterns.
+- Monthly expense bar chart with a selectable month range.
+- Category-wise expense pie chart for a selected date range.
+- Current month's total expense and transaction count.
+- Dynamic colors for different expense categories.
+- Date range filtering for category-wise expense analysis.
+- Loading indicators and error handling for dashboard data.
 
 ## Project Structure
 
@@ -124,6 +131,13 @@ Protected endpoints require a valid JWT in the `Authorization` header:
 | PATCH | `/api/v1/budgets/{id}` | USER | Update a budget |
 | DELETE | `/api/v1/budgets/{id}` | USER | Delete a budget |
 | GET | `/api/v1/budgets/summary` | USER | Retrieve monthly category-wise budget and expense summaries |
+
+### Report API Endpoints
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/api/v1/report/monthly` | USER | Retrieve monthly expense summaries for a selected date range |
+| GET | `/api/v1/report/category` | USER | Retrieve category-wise expense summaries for a selected date range |
 
 **Authorization:** JWT-based authentication with role-based access control.
 
@@ -264,7 +278,7 @@ The backend is deployed on Render using docker.
 
 ## Project Status
 
-**In Development** — The application currently supports authentication, role-based authorization, category management, expense management with pagination and filtering, and monthly budget management with category-wise spending summaries and budget warnings.
+**In Development** — The application currently supports authentication, role-based authorization, category management, expense management with pagination and filtering, monthly budget management with category-wise spending summaries and budget warnings, and an expense dashboard with visual expense reports.
 
 Additional features and improvements are being developed incrementally.
 ## 🌐 Live Demo
